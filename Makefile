@@ -10,13 +10,23 @@ dropdb:
 	docker exec -it postgres18 dropdb simple_bank
 migrateup:
 	migrate -path db/migration -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" -verbose up
+migrateup1:
+	migrate -path db/migration -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" -verbose up 1
 migratedown:
 	migrate -path db/migration -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" -verbose down
+migratedown1:
+	migrate -path db/migration -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" -verbose down 1
+migrateforce:	
+	migrate -path db/migration -database "postgresql://root:secret@localhost:5432/simple_bank?sslmode=disable" -verbose force $(v)
 sqlc_win:
 	docker run --rm -v "$(CURDIR):/src" -w /src sqlc/sqlc generate
 sqlc_mac:
 	sqlc generate
 test:
 	go test -v -cover ./...
+server:
+	go run main.go
+mock: 
+	mockgen -package mockdb -destination db/mock/store.go github.com/SerhiiKhyzhko/simplebank/db/sqlc Store
 
-.PHONY: postgres createdb dropdb migrateup migratedown sqlc_win sqlc_mac test
+.PHONY: postgres createdb dropdb migrateup migratedown sqlc_win sqlc_mac test server 
