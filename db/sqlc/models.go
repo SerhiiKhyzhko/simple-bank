@@ -12,7 +12,7 @@ type Account struct {
 	ID        int64              `json:"id"`
 	Owner     string             `json:"owner"`
 	Balance   int64              `json:"balance"`
-	Curency   string             `json:"curency"`
+	Currency  string             `json:"currency"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
@@ -31,4 +31,13 @@ type Transfer struct {
 	// must be posutive
 	Amount    int64              `json:"amount"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+type User struct {
+	Username        string             `json:"username"`
+	HashedPassword  string             `json:"hashed_password"`
+	ChangedPassword pgtype.Timestamptz `json:"changed_password"`
+	FullName        string             `json:"full_name"`
+	Email           string             `json:"email"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 }

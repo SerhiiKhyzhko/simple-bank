@@ -1,6 +1,7 @@
 package util
 
 import (
+	"fmt"
 	"math/rand"
 	"strings"
 	"time"
@@ -21,7 +22,7 @@ func GetRandomInt(min, max int64) int64 {
 func GetRandomString(l int) string {
 	var sb strings.Builder
 	k := len(alphabet) 
-	for i := 0; i <= l; i ++ {
+	for i := 0; i < l; i ++ {
 		b := alphabet[rand.Intn(k)] 
 		sb.WriteByte(b)
 	} 
@@ -44,4 +45,8 @@ func RandomCurrency() string {
 	curencies := []string{"UAH", "EUR", "USD"}
 	i := len(curencies)
 	return curencies[rand.Intn(i)]
+}
+
+func RandomEmail() string {
+	return fmt.Sprintf("%s@email.com", GetRandomString(6))
 }

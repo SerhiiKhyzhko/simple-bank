@@ -3,7 +3,7 @@ INSERT INTO accounts
 (
     owner,
     balance,
-    curency
+    currency
 ) 
 VALUES (
     $1, $2, $3
