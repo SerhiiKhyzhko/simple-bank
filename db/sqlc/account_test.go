@@ -54,6 +54,7 @@ func TestUpdateAccount(t *testing.T) {
 	args := UpdateAccountParams{
 		ID: account1.ID,
 		Balance: util.RandomBalance(),
+		Owner: account1.Owner,
 	}
 
 	account2, err := testQueries.UpdateAccount(context.Background(), args)
@@ -69,7 +70,11 @@ func TestUpdateAccount(t *testing.T) {
 
 func TestDeleteAccount(t *testing.T) {
 	account1 := createRandomAccounnt(t)
-	err := testQueries.DeleteAccount(context.Background(), account1.ID)
+	args := DeleteAccountParams{
+		ID: account1.ID,
+		Owner: account1.Owner,
+	}
+	err := testQueries.DeleteAccount(context.Background(), args)
 	require.NoError(t, err)
 
 	account2, err := testQueries.GetAccount(context.Background(), account1.ID)
@@ -79,19 +84,22 @@ func TestDeleteAccount(t *testing.T) {
 }
 
 func TestListAccount(t *testing.T) {
+	var lastAccount Account
 	for i :=0; i < 10; i++ {
-		createRandomAccounnt(t)
+		lastAccount = createRandomAccounnt(t)
 	}
 
 	args := ListAccountParams{
-		Offset: 5,
+		Owner: lastAccount.Owner,
+		Offset: 0,
 		Limit: 5,
 	}
 	accounts, err := testQueries.ListAccount(context.Background(), args)
 	require.NoError(t, err)
-	require.Len(t, accounts, 5)
+	require.NotEmpty(t, accounts)
 
 	for _, account := range accounts {
 		require.NotEmpty(t, account)
+		require.Equal(t, lastAccount.Owner, account.Owner)
 	}
 }

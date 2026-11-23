@@ -5,12 +5,12 @@ import (
 	"net/http"
 
 	"github.com/SerhiiKhyzhko/simplebank/db/sqlc"
+	"github.com/SerhiiKhyzhko/simplebank/token"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 )
 
 type createAccountRequest struct {
-	Owner   string `json:"owner" binding:"required"`
 	Currency string `json:"currency" binding:"required,currency"`
 }
 
@@ -21,8 +21,9 @@ func (server *Server) createAccount(ctx *gin.Context) {
 		return
 	}
 
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
 	arg := sqlc.CreateAccountParams{
-		Owner:   req.Owner,
+		Owner:   authPayload.Username,
 		Currency: req.Currency,
 		Balance: 0,
 	}
@@ -64,6 +65,13 @@ func (server *Server) getAccount(ctx *gin.Context) {
 		return
 	}
 
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
+	if authPayload.Username != account.Owner {
+		err := errors.New("account doesn`t belong to the authenticated user")
+		ctx.JSON(http.StatusUnauthorized, errorResponce(err))
+		return
+	}
+
 	ctx.JSON(http.StatusOK, account)
 }
 
@@ -79,7 +87,9 @@ func (server *Server) listAccount(ctx *gin.Context) {
 		return
 	}
 
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
 	arg := sqlc.ListAccountParams{
+		Owner: authPayload.Username,
 		Limit:  req.PageSize,
 		Offset: (req.PageID - 1) * req.PageSize,
 	}
@@ -105,7 +115,12 @@ func (server *Server) deleteAccount(ctx *gin.Context) {
 		return
 	}
 
-	if err := server.store.DeleteAccount(ctx, req.ID); err != nil {
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
+	arg := sqlc.DeleteAccountParams{
+		ID: req.ID,
+		Owner: authPayload.Username,
+	}
+	if err := server.store.DeleteAccount(ctx, arg); err != nil {
 		ctx.JSON(http.StatusInternalServerError, errorResponce(err))
 		return
 	}
@@ -135,9 +150,11 @@ func (server *Server) updateAccount(ctx *gin.Context) {
 		return
 	}
 
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
 	arg := sqlc.UpdateAccountParams{
 		ID:      uriReq.ID,
 		Balance: jsonReq.Balance,
+		Owner: authPayload.Username,
 	}
 	account, err := server.store.UpdateAccount(ctx, arg)
 	if err != nil {
