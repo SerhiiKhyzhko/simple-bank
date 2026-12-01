@@ -9,7 +9,7 @@ import (
 type Config struct {
 	DBSource            string        `mapstructure:"DB_SOURCE"`
 	ServerAddress       string        `mapstructure:"SERVER_ADDRESS"`
-	TokenSymmetricKey   string        `mapstructure:"TOKEN_SYMMENTIC_KEY"`
+	TokenSymmetricKey   string        `mapstructure:"TOKEN_SYMMENTRIC_KEY"`
 	AccessTokenDuration time.Duration `mapstructure:"ACCESS_TOKEN_DURATION"`
 }
 
